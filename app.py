@@ -9,6 +9,10 @@ st.set_page_config(page_title="Cooply | Game Quest & Co-op", layout="centered")
 st.markdown("""
 <style>
     .stApp { background-color: #F4F7F6; color: #111827; }
+        label, p, span, h1, h2, h3 { color: #111827 !important; }
+    div.stButton > button[kind="primary"] p { color: #FFFFFF !important; }
+    .stTextInput input, .stTextArea textarea, div[data-baseweb="select"] > div { background-color: #FFFFFF !important; color: #111827 !important; }
+
     .coop-card {
         background: #FFFFFF;
         border: 1px solid #E5E7EB;
