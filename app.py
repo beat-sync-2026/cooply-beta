@@ -158,9 +158,9 @@ if st.session_state.user is None:
                         st.stop()
                 st.session_state.user = user_data
                 st.rerun()
-            else:
+           else:
                 st.warning("ニックネームを入力してください。")
-　　 st.stop()
+    st.stop()
 # ==========================================
 # 6. ヘッダー（ロゴ・ゲーム切替・日英切替）
 # ==========================================
