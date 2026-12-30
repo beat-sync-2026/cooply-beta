@@ -148,7 +148,8 @@ if st.session_state.user is None:
         auth_mode = st.radio("モード選択", ["ログイン", "新規アカウント作成"], horizontal=True, label_visibility="collapsed")
         u_name = st.text_input("ニックネーム（ゲーマータグ）", placeholder="例：CraftMaster_JP")
         u_pw = st.text_input("パスワード（4文字以上）", type="password", placeholder="他人に推測されないパスワード")
-        u_ed = st.selectbox("よく遊ぶマイクラのエディション", ["Java版", "統合版 (Bedrock)", "両方"]) if auth_mode == "新規アカウント作成" else "Java版"
+        user_data = {"username": clean_name, "edition": "ALL", "karma": 1, "password_hash": pw_h}
+
 
         btn_label = "ログインする" if auth_mode == "ログイン" else "アカウントを作成してはじめる（無料）"
         if st.button(btn_label, type="primary", use_container_width=True):
