@@ -1,3 +1,4 @@
+import hashlib
 import streamlit as st
 from supabase import create_client
 
@@ -132,6 +133,11 @@ T = {
 # ==========================================
 # 5. アカウント登録・ログイン（Supabase連携）
 # ==========================================
+import hashlib
+
+def hash_pw(pw: str) -> str:
+    return hashlib.sha256(pw.encode("utf-8")).hexdigest()
+
 if "user" not in st.session_state:
     st.session_state.user = None
 
@@ -139,25 +145,44 @@ if st.session_state.user is None:
     st.markdown(f'<div class="brand-logo">{ICONS["logo"]} Cooply <span style="font-size:0.8rem; color:#6B7280; font-weight:600;">BETA</span></div>', unsafe_allow_html=True)
     st.write("ゲームの「次やること」と「信頼できる仲間」が見つかるコミュニティ")
     with st.container(border=True):
-        st.subheader("アカウント作成 / ログイン")
+        auth_mode = st.radio("モード選択", ["ログイン", "新規アカウント作成"], horizontal=True, label_visibility="collapsed")
         u_name = st.text_input("ニックネーム（ゲーマータグ）", placeholder="例：CraftMaster_JP")
-        u_ed = st.selectbox("よく遊ぶマイクラのエディション", ["Java版", "統合版 (Bedrock)", "両方"])
-        if st.button("Cooply をはじめる（無料）", type="primary", use_container_width=True):
+        u_pw = st.text_input("パスワード（4文字以上）", type="password", placeholder="他人に推測されないパスワード")
+        u_ed = st.selectbox("よく遊ぶマイクラのエディション", ["Java版", "統合版 (Bedrock)", "両方"]) if auth_mode == "新規アカウント作成" else "Java版"
+
+        btn_label = "ログインする" if auth_mode == "ログイン" else "アカウントを作成してはじめる（無料）"
+        if st.button(btn_label, type="primary", use_container_width=True):
             clean_name = u_name.strip()
-            if not clean_name:
-                st.warning("ニックネームを入力してください。")
+            if not clean_name or len(u_pw) < 4:
+                st.warning("ニックネームと4文字以上のパスワードを入力してください。")
                 st.stop()
-            user_data = {"username": clean_name, "edition": u_ed, "karma": 1}
+            pw_h = hash_pw(u_pw)
             if sb:
                 try:
                     res = sb.table("cooply_users").select("*").eq("username", clean_name).execute()
-                    if res.data:
-                        user_data = res.data[0]
-                    else:
+                    if auth_mode == "新規アカウント作成":
+                        if res.data:
+                            st.error("そのニックネームはすでに使われています。別の名前を選んでください。")
+                            st.stop()
+                        user_data = {"username": clean_name, "edition": u_ed, "karma": 1, "password_hash": pw_h}
                         sb.table("cooply_users").insert(user_data).execute()
+                    else:
+                        if not res.data:
+                            st.error("アカウントが見つかりません。「新規アカウント作成」から登録してください。")
+                            st.stop()
+                        db_user = res.data[0]
+                        if not db_user.get("password_hash"):
+                            sb.table("cooply_users").update({"password_hash": pw_h}).eq("username", clean_name).execute()
+                            db_user["password_hash"] = pw_h
+                        elif db_user["password_hash"] != pw_h:
+                            st.error("パスワードが間違っています。")
+                            st.stop()
+                        user_data = db_user
                 except Exception as e:
-                    st.error(f"Supabase接続エラーの詳細: {e}")
+                    st.error(f"認証エラー: {e}")
                     st.stop()
+            else:
+                user_data = {"username": clean_name, "edition": u_ed, "karma": 1}
             st.session_state.user = user_data
             st.rerun()
     st.stop()
