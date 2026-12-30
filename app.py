@@ -199,9 +199,8 @@ st.caption(txt["tagline"])
 tab1, tab2, tab3, tab4 = st.tabs([txt["tab_quest"], txt["tab_coop"], txt["tab_post"], txt["tab_me"]])
 
 with tab1:
-    l_filter = st.radio(txt["filter_lang"], ["ALL", "JA", "EN"], horizontal=True, label_visibility="collapsed")
     for q in st.session_state.quests:
-        if l_filter != "ALL" and q["lang"] != l_filter:
+        if q["lang"] != lang:
             continue
         st.markdown(f"""
         <div class="coop-card">
@@ -214,7 +213,7 @@ with tab1:
         </div>
         """, unsafe_allow_html=True)
         if q["adopted"]:
-            st.success(f"{txt['adopted']}: {q['adopted']}")
+            st.markdown(f'<div style="background:#ECFDF5; border:1px solid #10B981; color:#065F46; padding:10px 14px; border-radius:10px; font-weight:600; margin-bottom:8px;">{txt["adopted"]}: {q["adopted"]}</div>', unsafe_allow_html=True)
         with st.expander(f"{txt['propose_btn']} ({len(q['proposals'])})"):
             for idx, prop in enumerate(q["proposals"]):
                 c_p1, c_p2 = st.columns([3, 1.2])
@@ -229,8 +228,11 @@ with tab1:
                     q["proposals"].append(new_prop.strip())
                     st.rerun()
 
+
 with tab2:
     for c in st.session_state.coops:
+        if c["lang"] != lang:
+            continue
         st.markdown(f"""
         <div class="coop-card">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
@@ -248,7 +250,7 @@ with tab2:
 
         if is_owner or is_approved:
             with st.container(border=True):
-                st.markdown(f"**専用マッチングルーム（承認済みメンバー限定）**")
+                st.markdown("**専用マッチングルーム（承認済みメンバー限定）**")
                 st.code(c["room_info"])
                 if is_owner and c["requests"]:
                     for r_i, req in enumerate(c["requests"]):
@@ -282,7 +284,8 @@ with tab2:
 with tab3:
     with st.container(border=True):
         p_type = st.radio("投稿タイプ", [txt["tab_quest"], txt["tab_coop"]], horizontal=True)
-        p_lang = st.selectbox("投稿の言語バッジ", ["JA", "EN"])
+        p_lang = lang
+
         p_ed = st.selectbox("エディション", ["Java版", "統合版", "両方"])
         p_title = st.text_input("タイトル", placeholder="例：ネザライト装備完成！この平地に何建てる？")
         p_desc = st.text_area("詳細・条件", placeholder="例：整地済みなので大型建築のお題待ってます！")
