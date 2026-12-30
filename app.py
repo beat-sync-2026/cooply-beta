@@ -292,7 +292,7 @@ with tab3:
                         "edition": p_ed, "title": p_title, "desc": p_desc, "proposals": [], "adopted": None
                     })
 
-                                else:
+                    else:
                     st.session_state.coops.insert(0, {
                         "id": int(datetime.now().timestamp()), "author": st.session_state.user["name"],
                         "karma": st.session_state.user["karma"], "lang": p_lang, "game": "Minecraft",
