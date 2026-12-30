@@ -310,8 +310,24 @@ with tab4:
         <span class="badge-em">{u['edition']}</span>
     </div>
     """, unsafe_allow_html=True)
+
+    with st.expander("プロフィールを編集（ユーザー名・エディション変更）"):
+        new_name = st.text_input("新しいユーザー名", value=u["name"])
+        ed_options = ["Java版", "統合版 (Bedrock)", "両方"]
+        cur_ed_idx = ed_options.index(u["edition"]) if u["edition"] in ed_options else 0
+        new_ed = st.selectbox("よく遊ぶエディション", ed_options, index=cur_ed_idx)
+        if st.button("変更を保存する", type="primary"):
+            if new_name.strip():
+                st.session_state.user["name"] = new_name.strip()
+                st.session_state.user["edition"] = new_ed
+                st.success("ユーザー名を変更しました！")
+                st.rerun()
+            else:
+                st.warning("ユーザー名を入力してください。")
+
     if st.button("ログアウト"):
         st.session_state.user = None
         st.rerun()
+
 
 
