@@ -147,16 +147,19 @@ if st.session_state.user is None:
             if clean_name:
                 user_data = {"username": clean_name, "edition": u_ed, "karma": 1}
                 if sb:
-                    res = sb.table("cooply_users").select("*").eq("username", clean_name).execute()
-                    if res.data:
-                        user_data = res.data[0]
-                    else:
-                        sb.table("cooply_users").insert(user_data).execute()
+                    try:
+                        res = sb.table("cooply_users").select("*").eq("username", clean_name).execute()
+                        if res.data:
+                            user_data = res.data[0]
+                        else:
+                            sb.table("cooply_users").insert(user_data).execute()
+                    except Exception as e:
+                        st.error(f"Supabase接続エラーの詳細: {e}")
+                        st.stop()
                 st.session_state.user = user_data
                 st.rerun()
             else:
                 st.warning("ニックネームを入力してください。")
-    st.stop()
 
 # ==========================================
 # 6. ヘッダー（ロゴ・ゲーム切替・日英切替）
