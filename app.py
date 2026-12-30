@@ -141,7 +141,9 @@ if "user" not in st.session_state:
     st.session_state.user = None
 
 if st.session_state.user is None:
-    st.title("Cooply BETA")
+    logo_html = f'<div class="brand-logo">{ICONS["logo"]} Cooply <span style="font-size:0.8rem; color:#6B7280;">BETA</span></div>'
+    st.markdown(logo_html, unsafe_allow_html=True)
+
     st.write("ゲームの「次やること」と「信頼できる仲間」が見つかるコミュニティ")
     auth_mode = st.radio("モード選択", ["ログイン", "新規アカウント作成"], horizontal=True, label_visibility="collapsed")
 
