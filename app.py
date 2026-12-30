@@ -165,8 +165,8 @@ if st.session_state.user is None:
                         if res.data:
                             st.error("そのニックネームはすでに使われています。別の名前を選んでください。")
                             st.stop()
-                        user_data = {"username": clean_name, "edition": u_ed, "karma": 1, "password_hash": pw_h}
-                        sb.table("cooply_users").insert(user_data).execute()
+                        　　user_data = {"username": clean_name, "edition": u_ed, "karma": 1, "password_hash": pw_h}
+                        　　sb.table("cooply_users").insert(user_data).execute()
                     else:
                         if not res.data:
                             st.error("アカウントが見つかりません。「新規アカウント作成」から登録してください。")
