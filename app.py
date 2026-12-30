@@ -161,7 +161,7 @@ if st.session_state.user is None:
             if sb:
                 try:
                     res = sb.table("cooply_users").select("*").eq("username", clean_name).execute()
-                        if auth_mode == "新規アカウント作成":
+                    if auth_mode == "新規アカウント作成":
                         if res.data:
                             st.error("そのニックネームはすでに使われています。別の名前を選んでください。")
                             st.stop()
