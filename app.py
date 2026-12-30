@@ -161,12 +161,12 @@ if st.session_state.user is None:
             if sb:
                 try:
                     res = sb.table("cooply_users").select("*").eq("username", clean_name).execute()
-                    if auth_mode == "新規アカウント作成":
+                                        if auth_mode == "新規アカウント作成":
                         if res.data:
                             st.error("そのニックネームはすでに使われています。別の名前を選んでください。")
                             st.stop()
-                        　　user_data = {"username": clean_name, "edition": u_ed, "karma": 1, "password_hash": pw_h}
-                        　　sb.table("cooply_users").insert(user_data).execute()
+                        user_data = {"username": clean_name, "edition": "ALL", "karma": 1, "password_hash": pw_h}
+                        sb.table("cooply_users").insert(user_data).execute()
                     else:
                         if not res.data:
                             st.error("アカウントが見つかりません。「新規アカウント作成」から登録してください。")
@@ -183,10 +183,11 @@ if st.session_state.user is None:
                     st.error(f"認証エラー: {e}")
                     st.stop()
             else:
-                user_data = {"username": clean_name, "edition": u_ed, "karma": 1}
+                user_data = {"username": clean_name, "edition": "ALL", "karma": 1}
             st.session_state.user = user_data
             st.rerun()
     st.stop()
+
 
 
 # ==========================================
