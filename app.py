@@ -51,6 +51,11 @@ st.markdown("""
         font-weight: 700;
     }
     div.stButton > button[kind="primary"] {
+        details > summary { background-color: #FFFFFF !important; color: #111827 !important; border-radius: 10px !important; }
+    　　details > summary:hover { background-color: #ECFDF5 !important; }
+    　　input::placeholder, textarea::placeholder { color: #6B7280 !important; opacity: 1 !important; }
+    　　div[data-baseweb="popover"] > div { background-color: #FFFFFF !important; color: #111827 !important; }
+
         background-color: #10B981 !important;
         border-color: #10B981 !important;
         color: #FFFFFF !important;
