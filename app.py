@@ -141,12 +141,10 @@ if "user" not in st.session_state:
     st.session_state.user = None
 
 if st.session_state.user is None:
-    st.markdown(f'<div class="brand-logo">{ICONS["logo"]} Cooply <span style="font-size:0.8rem; color:#6B7280; font-weight:600;">BETA</span></div>', unsafe_allow_html=True)
-    st.write("ゲームの「次やること」と「信頼できる仲間」が見つかるコミュニティ")
-    if st.session_state.user is None:
-    st.markdown(f'<div class="brand-logo">{ICONS["logo"]} Cooply <span style="font-size:0.8rem; color:#6B7280; font-weight:600;">BETA</span></div>', unsafe_allow_html=True)
+    st.title("Cooply BETA")
     st.write("ゲームの「次やること」と「信頼できる仲間」が見つかるコミュニティ")
     auth_mode = st.radio("モード選択", ["ログイン", "新規アカウント作成"], horizontal=True, label_visibility="collapsed")
+
     with st.form("auth_form"):
         u_name = st.text_input("ニックネーム（ゲーマータグ）", placeholder="例：CraftMaster_JP")
         u_pw = st.text_input("パスワード（4文字以上）", type="password", placeholder="他人に推測されないパスワード")
