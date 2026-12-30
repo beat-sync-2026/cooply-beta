@@ -144,23 +144,24 @@ if st.session_state.user is None:
         u_ed = st.selectbox("よく遊ぶマイクラのエディション", ["Java版", "統合版 (Bedrock)", "両方"])
         if st.button("Cooply をはじめる（無料）", type="primary", use_container_width=True):
             clean_name = u_name.strip()
-            if clean_name:
-                user_data = {"username": clean_name, "edition": u_ed, "karma": 1}
-                if sb:
-                    try:
-                        res = sb.table("cooply_users").select("*").eq("username", clean_name).execute()
-                        if res.data:
-                            user_data = res.data[0]
-                        else:
-                            sb.table("cooply_users").insert(user_data).execute()
-                    except Exception as e:
-                        st.error(f"Supabase接続エラーの詳細: {e}")
-                        st.stop()
-                st.session_state.user = user_data
-                st.rerun()
-            else:
+            if not clean_name:
                 st.warning("ニックネームを入力してください。")
+                st.stop()
+            user_data = {"username": clean_name, "edition": u_ed, "karma": 1}
+            if sb:
+                try:
+                    res = sb.table("cooply_users").select("*").eq("username", clean_name).execute()
+                    if res.data:
+                        user_data = res.data[0]
+                    else:
+                        sb.table("cooply_users").insert(user_data).execute()
+                except Exception as e:
+                    st.error(f"Supabase接続エラーの詳細: {e}")
+                    st.stop()
+            st.session_state.user = user_data
+            st.rerun()
     st.stop()
+
 
 # ==========================================
 # 6. ヘッダー（ロゴ・ゲーム切替・日英切替）
