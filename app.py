@@ -179,7 +179,11 @@ st.caption(txt["tagline"])
 # 7. メイン4タブ（クラウドDBリアルタイム同期）
 # ==========================================
 tab1, tab2, tab3, tab4 = st.tabs([txt["tab_quest"], txt["tab_coop"], txt["tab_post"], txt["tab_me"]])
+if not isinstance(st.session_state.user, dict):
+    st.session_state.user = None
+    st.rerun()
 me = st.session_state.user["username"]
+
 
 with tab1:
     quests = sb.table("cooply_quests").select("*").eq("lang", lang).order("id", desc=True).execute().data if sb else []
