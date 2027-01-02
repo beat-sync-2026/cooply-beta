@@ -267,6 +267,8 @@ with tab2:
         """, unsafe_allow_html=True)
         reqs = c.get("requests") or []
         apps = c.get("approved") or []
+        thanked_list = c.get("thanked") or []
+
         if c["author"] == me or me in apps:
             with st.container(border=True):
                 st.markdown("**専用マッチングルーム（承認済みメンバー限定）**")
@@ -279,12 +281,43 @@ with tab2:
                             new_reqs = [r for j, r in enumerate(reqs) if j != r_i]
                             sb.table("cooply_coops").update({"approved": apps + [req["name"]], "requests": new_reqs}).eq("id", c["id"]).execute()
                             st.rerun()
+                
                 b1, b2 = st.columns(2)
-                if b1.button(txt["thanks_btn"], key=f"thx_{c['id']}", type="primary", use_container_width=True) and sb:
-                    new_k = st.session_state.user["karma"] + 1
-                    sb.table("cooply_users").update({"karma": new_k}).eq("username", me).execute()
-                    st.session_state.user["karma"] = new_k
-                    st.toast("信頼スコア(+1)を保存しました！")
+                with b1:
+                    if c["author"] == me:
+                        # 自分が募集主の場合：承認したメンバーを選んでお礼を送る
+                        if apps:
+                            target_user = st.selectbox("お礼を送る相手", apps, key=f"sel_thx_{c['id']}", label_visibility="collapsed")
+                            pair_key = f"{me}->{target_user}"
+                            if pair_key in thanked_list:
+                                st.button(f"{target_user} に送信済み", key=f"thx_done_{c['id']}", disabled=True, use_container_width=True)
+                            else:
+                                if st.button(f"{target_user} にありがとう(+1)", key=f"thx_{c['id']}", type="primary", use_container_width=True) and sb:
+                                    t_res = sb.table("cooply_users").select("karma").eq("username", target_user).execute()
+                                    if t_res.data:
+                                        new_k = t_res.data[0]["karma"] + 1
+                                        sb.table("cooply_users").update({"karma": new_k}).eq("username", target_user).execute()
+                                        sb.table("cooply_coops").update({"thanked": thanked_list + [pair_key]}).eq("id", c["id"]).execute()
+                                        st.toast(f"{target_user} に信頼スコア(+1)を送りました！")
+                                        st.rerun()
+                        else:
+                            st.button("承認メンバーがいません", key=f"no_app_{c['id']}", disabled=True, use_container_width=True)
+                    else:
+                        # 自分が参加者の場合：募集主にお礼を送る
+                        target_user = c["author"]
+                        pair_key = f"{me}->{target_user}"
+                        if pair_key in thanked_list:
+                            st.button("ありがとう送信済み", key=f"thx_done_{c['id']}", disabled=True, use_container_width=True)
+                        else:
+                            if st.button(txt["thanks_btn"], key=f"thx_{c['id']}", type="primary", use_container_width=True) and sb:
+                                t_res = sb.table("cooply_users").select("karma").eq("username", target_user).execute()
+                                if t_res.data:
+                                    new_k = t_res.data[0]["karma"] + 1
+                                    sb.table("cooply_users").update({"karma": new_k}).eq("username", target_user).execute()
+                                    sb.table("cooply_coops").update({"thanked": thanked_list + [pair_key]}).eq("id", c["id"]).execute()
+                                    st.toast(f"{target_user} に信頼スコア(+1)を送りました！")
+                                    st.rerun()
+
                 with b2.popover(txt["report_title"], use_container_width=True):
                     st.markdown(f"{ICONS['alert']} **悪用防止のため証拠画像が必須です**", unsafe_allow_html=True)
                     rep_reason = st.text_input("被害内容", key=f"rr_{c['id']}")
@@ -302,6 +335,7 @@ with tab2:
                     new_req = {"name": me, "karma": st.session_state.user["karma"], "msg": r_msg or "よろしくお願いします！"}
                     sb.table("cooply_coops").update({"requests": reqs + [new_req]}).eq("id", c["id"]).execute()
                     st.success("参加リクエストを送信しました！")
+
 
 with tab3:
     with st.container(border=True):
