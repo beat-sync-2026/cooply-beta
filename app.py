@@ -276,7 +276,7 @@ with tab2:
                 if c["author"] == me and reqs and sb:
                     for r_i, req in enumerate(reqs):
                         rc1, rc2 = st.columns([3, 1.5])
-                        rc1.write(f"**{req['name']}** (👍 {req['karma']}): {req['msg']}")
+                        rc1.markdown(f"**{req['name']}** <span class='badge-em'>{ICONS['thumb']} {req['karma']}</span> : {req['msg']}", unsafe_allow_html=True)
                         if rc2.button(txt["approve_btn"], key=f"app_{c['id']}_{r_i}", type="primary"):
                             new_reqs = [r for j, r in enumerate(reqs) if j != r_i]
                             sb.table("cooply_coops").update({"approved": apps + [req["name"]], "requests": new_reqs}).eq("id", c["id"]).execute()
@@ -285,7 +285,6 @@ with tab2:
                 b1, b2 = st.columns(2)
                 with b1:
                     if c["author"] == me:
-                        # 自分が募集主の場合：承認したメンバーを選んでお礼を送る
                         if apps:
                             target_user = st.selectbox("お礼を送る相手", apps, key=f"sel_thx_{c['id']}", label_visibility="collapsed")
                             pair_key = f"{me}->{target_user}"
@@ -303,7 +302,6 @@ with tab2:
                         else:
                             st.button("承認メンバーがいません", key=f"no_app_{c['id']}", disabled=True, use_container_width=True)
                     else:
-                        # 自分が参加者の場合：募集主にお礼を送る
                         target_user = c["author"]
                         pair_key = f"{me}->{target_user}"
                         if pair_key in thanked_list:
@@ -335,6 +333,7 @@ with tab2:
                     new_req = {"name": me, "karma": st.session_state.user["karma"], "msg": r_msg or "よろしくお願いします！"}
                     sb.table("cooply_coops").update({"requests": reqs + [new_req]}).eq("id", c["id"]).execute()
                     st.success("参加リクエストを送信しました！")
+
 
 
 with tab3:
