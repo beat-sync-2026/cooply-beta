@@ -20,12 +20,12 @@ def init_supabase():
 
 sb = init_supabase()
 
-def upload_image(file_obj):
+def upload_image(file_obj, prefix: str = "post"):
     if not sb or file_obj is None:
         return None
     try:
         ext = file_obj.name.split(".")[-1].lower()
-        file_name = f"{int(time.time())}_{uuid.uuid4().hex[:8]}.{ext}"
+        file_name = f"{prefix}_{int(time.time())}_{uuid.uuid4().hex[:8]}.{ext}"
         file_bytes = file_obj.getvalue()
         sb.storage.from_("cooply-images").upload(
             file_name,
@@ -136,19 +136,53 @@ st.markdown("""
         font-size: 0.88rem;
         color: #065F46 !important;
     }
+    .avatar-sm {
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 1px solid #A7F3D0;
+        background: #ECFDF5;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+    .avatar-lg {
+        width: 64px;
+        height: 64px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 2px solid #10B981;
+        background: #ECFDF5;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
 </style>
 """, unsafe_allow_html=True)
 
 # ==========================================
-# 3. 線アイコン（SVG）定義
+# 3. 線アイコン（SVG）定義 ＆ アバター生成
 # ==========================================
 ICONS = {
     "logo": '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>',
     "thumb": '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2h0a3.13 3.13 0 0 1 3 3.88Z"/></svg>',
     "alert": '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#DC2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
     "gamepad": '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#1D4ED8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="12" x2="10" y2="12"/><line x1="8" y1="10" x2="8" y2="14"/><line x1="15" y1="13" x2="15.01" y2="13"/><line x1="18" y1="11" x2="18.01" y2="11"/><rect x="2" y="6" width="20" height="12" rx="2"/></svg>',
-    "user": '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>'
+    "user": '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
+    "user_lg": '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
+    "edit": '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>'
 }
+
+def render_avatar(url: str | None, size: str = "sm") -> str:
+    if url:
+        cls = "avatar-lg" if size == "lg" else "avatar-sm"
+        return f'<img src="{url}" class="{cls}" alt="avatar">'
+    if size == "lg":
+        return f'<div class="avatar-lg">{ICONS["user_lg"]}</div>'
+    return f'<div class="avatar-sm">{ICONS["user"]}</div>'
 
 # ==========================================
 # 4. 日英2言語辞書 (JA / EN)
@@ -193,6 +227,8 @@ T = {
 }
 
 MAIN_GAMES = ["Minecraft", "Fortnite", "Apex Legends", "Valorant"]
+DEVICE_OPTIONS = ["PC", "Switch", "PS5 / PS4", "Xbox", "モバイル"]
+
 
 # ==========================================
 # 5. アカウント認証コンポーネント（ログイン・新規作成フォーム）
@@ -281,6 +317,15 @@ if st.session_state.user is None:
 tab1, tab2, tab3, tab4 = st.tabs([txt["tab_quest"], txt["tab_coop"], txt["tab_post"], txt["tab_me"]])
 me = st.session_state.user["username"] if isinstance(st.session_state.user, dict) else None
 
+# 全ユーザーのアイコン辞書を取得（タイムライン表示用）
+avatar_map = {}
+if sb:
+    try:
+        u_rows = sb.table("cooply_users").select("username, avatar_url").execute().data
+        avatar_map = {row["username"]: row.get("avatar_url") for row in u_rows}
+    except Exception:
+        avatar_map = {}
+
 # ---------- TAB 1: クエスト広場 ----------
 with tab1:
     if sb:
@@ -300,11 +345,13 @@ with tab1:
         q_game = q.get("game") or "Minecraft"
         ed_badge = f'<span class="badge-em">{q["edition"]}</span>' if q.get("edition") and q["edition"] != "指定なし" else ""
         img_html = f'<div class="coop-img-wrap"><img src="{q["image_url"]}" alt="screenshot"></div>' if q.get("image_url") else ""
+        av_html = render_avatar(avatar_map.get(q["author"]), "sm")
 
         st.markdown(f"""
         <div class="coop-card">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:4px;">
-                <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:6px;">
+                <div style="display:flex; align-items:center; flex-wrap:wrap; gap:6px;">
+                    {av_html}
                     <strong>{q['author']}</strong>
                     <span class="badge-em">{ICONS['thumb']} {q['karma']}</span>
                     <span class="badge-game">{ICONS['gamepad']} {q_game}</span>
@@ -341,6 +388,7 @@ with tab1:
                 st.caption("お題を提案するにはログインが必要です。")
                 render_auth_box(f"q_{q['id']}")
 
+
 # ---------- TAB 2: マルチ募集（承認制） ----------
 with tab2:
     if sb:
@@ -362,10 +410,18 @@ with tab2:
         ed_str = c["edition"] if c.get("edition") and c["edition"] != "指定なし" else "クロスプレイ/指定なし"
         img_html = f'<div class="coop-img-wrap"><img src="{c["image_url"]}" alt="screenshot"></div>' if c.get("image_url") else ""
 
+    for c in coops:
+        c_game = c.get("game") or "Minecraft"
+        slots_str = f" | {c['slots']}" if c.get("slots") else ""
+        ed_str = c["edition"] if c.get("edition") and c["edition"] != "指定なし" else "クロスプレイ/指定なし"
+        img_html = f'<div class="coop-img-wrap"><img src="{c["image_url"]}" alt="screenshot"></div>' if c.get("image_url") else ""
+        av_html = render_avatar(avatar_map.get(c["author"]), "sm")
+
         st.markdown(f"""
         <div class="coop-card">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:4px;">
-                <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:6px;">
+                <div style="display:flex; align-items:center; flex-wrap:wrap; gap:6px;">
+                    {av_html}
                     <strong>{c['author']}</strong>
                     <span class="badge-em">{ICONS['thumb']} {c['karma']}</span>
                     <span class="badge-game">{ICONS['gamepad']} {c_game}</span>
@@ -378,6 +434,7 @@ with tab2:
             {img_html}
         </div>
         """, unsafe_allow_html=True)
+
 
         reqs = c.get("requests") or []
         apps = c.get("approved") or []
@@ -522,14 +579,65 @@ with tab4:
         render_auth_box("tab_me")
     else:
         u = st.session_state.user
+        av_lg_html = render_avatar(u.get("avatar_url"), "lg")
+        user_devices = u.get("devices") or []
+        dev_badges = "".join([f'<span class="badge-em">{d}</span>' for d in user_devices])
+        bio_text = u.get("bio") or "自己紹介はまだ設定されていません。"
+
         st.markdown(f"""
         <div class="coop-card">
-            <div style="font-size:1.3rem; font-weight:800; margin-bottom:8px;">{u['username']}</div>
-            <span class="badge-em">{ICONS['thumb']} 信頼スコア: {u['karma']}</span>
-            <span class="badge-em">{u['edition']}</span>
+            <div style="display:flex; align-items:center; gap:14px; margin-bottom:10px;">
+                {av_lg_html}
+                <div>
+                    <div style="font-size:1.3rem; font-weight:800; margin-bottom:4px;">{u['username']}</div>
+                    <div style="display:flex; flex-wrap:wrap; gap:6px;">
+                        <span class="badge-em">{ICONS['thumb']} 信頼スコア: {u['karma']}</span>
+                        {dev_badges}
+                    </div>
+                </div>
+            </div>
+            <div style="color:#4B5563; font-size:0.92rem; padding-top:6px; border-top:1px solid #F3F4F6;">{bio_text}</div>
         </div>
         """, unsafe_allow_html=True)
+
+        with st.expander("プロフィールを編集する"):
+            new_avatar = st.file_uploader("プロフィールアイコンを変更（丸型表示・PNG/JPG）", type=["png", "jpg", "jpeg"], key="edit_avatar_up")
+            new_name = st.text_input("ゲーマータグ（ニックネーム）", value=u["username"])
+            new_devices = st.multiselect("メイン機種バッジ（複数選択可・任意）", DEVICE_OPTIONS, default=[d for d in user_devices if d in DEVICE_OPTIONS])
+            new_bio = st.text_area("自己紹介（任意）", value=u.get("bio") or "", placeholder="例：マイクラJava版で大型建築やってます！気軽にどうぞ！")
+
+            if st.button("プロフィールを保存する", type="primary", use_container_width=True) and sb:
+                clean_new_name = new_name.strip()
+                if not clean_new_name:
+                    st.warning("ゲーマータグを入力してください。")
+                else:
+                    # 名前を変更した場合の重複チェック
+                    if clean_new_name != me:
+                        dup = sb.table("cooply_users").select("username").eq("username", clean_new_name).execute()
+                        if dup.data:
+                            st.error("そのゲーマータグはすでに使われています。別の名前をお試しください。")
+                            st.stop()
+
+                    av_url = upload_image(new_avatar, prefix="avatar") if new_avatar else u.get("avatar_url")
+                    update_payload = {
+                        "username": clean_new_name,
+                        "avatar_url": av_url,
+                        "devices": new_devices,
+                        "bio": new_bio.strip()
+                    }
+                    sb.table("cooply_users").update(update_payload).eq("username", me).execute()
+
+                    # 名前変更時は過去の投稿者名も同期更新
+                    if clean_new_name != me:
+                        sb.table("cooply_quests").update({"author": clean_new_name}).eq("author", me).execute()
+                        sb.table("cooply_coops").update({"author": clean_new_name}).eq("author", me).execute()
+
+                    st.session_state.user.update(update_payload)
+                    st.success("プロフィールを更新しました！")
+                    st.rerun()
+
         if st.button("ログアウト"):
             st.session_state.user = None
             st.rerun()
+
 
