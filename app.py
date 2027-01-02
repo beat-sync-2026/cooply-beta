@@ -584,21 +584,23 @@ with tab4:
         dev_badges = "".join([f'<span class="badge-em">{d}</span>' for d in user_devices])
         bio_text = u.get("bio") or "自己紹介はまだ設定されていません。"
 
-        st.markdown(f"""
-        <div class="coop-card">
-            <div style="display:flex; align-items:center; gap:14px; margin-bottom:10px;">
-                {av_lg_html}
-                <div>
-                    <div style="font-size:1.3rem; font-weight:800; margin-bottom:4px;">{u['username']}</div>
-                    <div style="display:flex; flex-wrap:wrap; gap:6px;">
-                        <span class="badge-em">{ICONS['thumb']} 信頼スコア: {u['karma']}</span>
-                        {dev_badges}
-                    </div>
-                </div>
-            </div>
-            <div style="color:#4B5563; font-size:0.92rem; padding-top:6px; border-top:1px solid #F3F4F6;">{bio_text}</div>
-        </div>
-        """, unsafe_allow_html=True)
+        st.markdown(
+            f'<div class="coop-card">'
+            f'<div style="display:flex; align-items:center; gap:14px; margin-bottom:10px;">'
+            f'{av_lg_html}'
+            f'<div>'
+            f'<div style="font-size:1.3rem; font-weight:800; margin-bottom:4px;">{u["username"]}</div>'
+            f'<div style="display:flex; flex-wrap:wrap; gap:6px;">'
+            f'<span class="badge-em">{ICONS["thumb"]} 信頼スコア: {u["karma"]}</span>'
+            f'{dev_badges}'
+            f'</div>'
+            f'</div>'
+            f'</div>'
+            f'<div style="color:#4B5563; font-size:0.92rem; padding-top:8px; border-top:1px solid #F3F4F6;">{bio_text}</div>'
+            f'</div>',
+            unsafe_allow_html=True
+        )
+
 
         with st.expander("プロフィールを編集する"):
             new_avatar = st.file_uploader("プロフィールアイコンを変更（丸型表示・PNG/JPG）", type=["png", "jpg", "jpeg"], key="edit_avatar_up")
